@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Зерно — меню</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#f7f1ea;--card:#fffaf4;--ink:#2b1d14;--muted:#7a6656;--line:#eadccd;--brand:#6f4e37}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,system-ui,Inter,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:110px}
+header{padding:18px 16px 8px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:42px;height:42px;border-radius:12px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px;font-family:Georgia,serif}
+h1{font-size:22px;font-family:Georgia,serif}
+.sub{color:var(--muted);font-size:13px}
+.hello{margin:12px 16px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;font-size:14px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:8px 16px 12px;position:sticky;top:0;background:var(--bg);z-index:2}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;padding:9px 15px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px}
+.tab.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.pic{height:104px;display:grid;place-items:center;font-size:46px}
+.body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.name{font-weight:700;font-size:15px;line-height:1.2}
+.desc{color:var(--muted);font-size:12px;flex:1}
+.row{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.price{font-weight:800;white-space:nowrap}
+.add{border:0;background:var(--brand);color:#fff;font-weight:700;border-radius:10px;padding:6px 14px;font-size:18px}
+.qty{display:flex;align-items:center;gap:8px;background:#efe3d6;border-radius:10px;padding:2px}
+.qty button{border:0;background:var(--brand);color:#fff;width:28px;height:28px;border-radius:8px;font-size:18px;font-weight:700}
+.qty b{min-width:16px;text-align:center}
+.bar{position:fixed;left:12px;right:12px;bottom:14px;background:var(--ink);color:#fff;border-radius:16px;padding:14px 18px;display:none;justify-content:space-between;align-items:center;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.screen{display:none}.screen.on{display:block}
+.cart{padding:0 16px}
+.line{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.line small{color:var(--muted);display:block}
+.total{display:flex;justify-content:space-between;font-weight:800;font-size:18px;padding:16px 0}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
+input,textarea,select{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--card);font:inherit;color:var(--ink)}
+.seg{display:flex;gap:8px}.seg button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font:inherit;font-weight:600}
+.seg button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.back{background:none;border:0;color:var(--brand);font-weight:700;font-size:15px;padding:16px}
+.done{text-align:center;padding:60px 24px}.done div{font-size:64px}.done h2{margin:12px 0 6px;font-family:Georgia,serif}.done p{color:var(--muted)}
+.demo{font-size:11px;color:var(--muted);text-align:center;margin:18px 0}
+</style></head>
+<body>
+<section id="menu" class="screen on">
+  <header><div class="brand"><div class="logo">З</div><div><h1>Зерно</h1><div class="sub">кофейня · доставка за 30 минут</div></div></div></header>
+  <div class="hello" id="hello">Добро пожаловать! Выберите кофе и завтрак — привезём горячим.</div>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="grid" id="grid"></div>
+  <p class="demo">Демо-проект для портфолио</p>
+</section>
+
+<section id="cart" class="screen">
+  <button class="back" onclick="show('menu')">← Меню</button>
+  <div class="cart">
+    <h1 style="font-family:Georgia,serif;margin-bottom:6px">Ваш заказ</h1>
+    <div id="lines"></div>
+    <div class="total"><span>Итого</span><span id="sum"></span></div>
+    <label>Как получить</label>
+    <div class="seg" id="way"><button class="on" data-v="Доставка">Доставка</button><button data-v="Самовывоз">Самовывоз</button></div>
+    <div id="addrBox"><label>Адрес</label><input id="addr" placeholder="Улица, дом, квартира"></div>
+    <label>Телефон</label><input id="phone" type="tel" placeholder="+7 900 000-00-00">
+    <label>Комментарий</label><textarea id="comment" rows="2" placeholder="Например: без сахара"></textarea>
+    <p class="demo">Оплата при получении</p>
+  </div>
+</section>
+
+<section id="done" class="screen"><div class="done"><div>☕️</div><h2>Заказ принят!</h2><p>Бариста уже готовит. Мы пришлём сообщение, когда курьер выедет.</p></div></section>
+
+<div class="bar" id="bar" onclick="show('cart')"><span id="barCount"></span><span id="barSum"></span></div>
+
+<script>
+const tg = window.Telegram && Telegram.WebApp;
+const MENU = [
+ {id:1,cat:"Кофе",name:"Капучино",desc:"0,3 л, своя обжарка",price:220,e:"☕️",c:"#e9d8c4"},
+ {id:2,cat:"Кофе",name:"Флэт уайт",desc:"0,25 л, двойной эспрессо",price:240,e:"☕️",c:"#e3cdb4"},
+ {id:3,cat:"Кофе",name:"Раф лавандовый",desc:"0,3 л, сливки и лаванда",price:280,e:"🪻",c:"#e6dcef"},
+ {id:4,cat:"Кофе",name:"Латте на овсяном",desc:"0,4 л, без лактозы",price:260,e:"🥛",c:"#efe7dc"},
+ {id:5,cat:"Завтраки",name:"Сырники",desc:"со сметаной и ягодами, 3 шт.",price:290,e:"🥞",c:"#f4e2c6"},
+ {id:6,cat:"Завтраки",name:"Завтрак «Зерно»",desc:"яйца, тост, салат",price:450,e:"🍳",c:"#f3e6c0"},
+ {id:7,cat:"Завтраки",name:"Гранола",desc:"йогурт, мёд, фрукты",price:310,e:"🥣",c:"#efe0cf"},
+ {id:8,cat:"Выпечка",name:"Круассан миндальный",desc:"печём каждое утро",price:190,e:"🥐",c:"#f2dcb8"},
+ {id:9,cat:"Выпечка",name:"Круассан с лососем",desc:"сливочный сыр, огурец",price:390,e:"🥐",c:"#f1d6c4"},
+ {id:10,cat:"Выпечка",name:"Синнабон",desc:"корица и сливочный крем",price:230,e:"🧁",c:"#eedfd0"}
+];
+const cats=[...new Set(MENU.map(m=>m.cat))]; let cat=cats[0]; const cart={}; let way="Доставка";
+const rub=n=>n.toLocaleString('ru-RU')+" ₽";
+function renderTabs(){document.getElementById('tabs').innerHTML=cats.map(c=>`<button class="tab ${c===cat?'on':''}" onclick="cat='${c}';renderTabs();renderGrid()">${c}</button>`).join('')}
+function control(m){const q=cart[m.id]||0;return q?`<div class="qty"><button onclick="ch(${m.id},-1)">−</button><b>${q}</b><button onclick="ch(${m.id},1)">+</button></div>`:`<button class="add" onclick="ch(${m.id},1)">+</button>`}
+function renderGrid(){document.getElementById('grid').innerHTML=MENU.filter(m=>m.cat===cat).map(m=>`<div class="item"><div class="pic" style="background:${m.c}">${m.e}</div><div class="body"><div class="name">${m.name}</div><div class="desc">${m.desc}</div><div class="row"><span class="price">${rub(m.price)}</span>${control(m)}</div></div></div>`).join('')}
+function total(){return Object.entries(cart).reduce((s,[id,q])=>s+MENU.find(m=>m.id==id).price*q,0)}
+function count(){return Object.values(cart).reduce((a,b)=>a+b,0)}
+function ch(id,d){cart[id]=Math.max(0,(cart[id]||0)+d);if(!cart[id])delete cart[id];tg&&tg.HapticFeedback&&tg.HapticFeedback.impactOccurred('light');renderGrid();renderLines();update()}
+function renderLines(){document.getElementById('lines').innerHTML=Object.entries(cart).map(([id,q])=>{const m=MENU.find(x=>x.id==id);return `<div class="line"><div>${m.name}<small>${q} × ${rub(m.price)}</small></div><div class="qty"><button onclick="ch(${m.id},-1)">−</button><b>${q}</b><button onclick="ch(${m.id},1)">+</button></div></div>`}).join('')||'<p class="demo">Корзина пуста</p>';document.getElementById('sum').textContent=rub(total())}
+let screen='menu';
+function update(){const n=count(),s=total();
+  if(tg&&tg.MainButton){ if(screen==='menu'&&n){tg.MainButton.setText(`Корзина · ${rub(s)}`);tg.MainButton.show()} else if(screen==='cart'&&n){tg.MainButton.setText(`Оформить заказ · ${rub(s)}`);tg.MainButton.show()} else tg.MainButton.hide(); }
+  const bar=document.getElementById('bar'); const inTg=tg&&tg.initData; bar.style.display=(!inTg&&n&&screen==='menu')?'flex':'none';
+  document.getElementById('barCount').textContent=`Корзина · ${n} шт.`;document.getElementById('barSum').textContent=rub(s)}
+function show(id){screen=id;document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);
+  if(tg&&tg.BackButton){id==='cart'?tg.BackButton.show():tg.BackButton.hide()}
+  if(id==='cart'){renderLines();if(!(tg&&tg.initData)){addSubmit()}} update()}
+function addSubmit(){if(document.getElementById('webSubmit'))return;const b=document.createElement('button');b.id='webSubmit';b.className='add';b.style.cssText='width:100%;padding:15px;margin:16px 0';b.textContent='Оформить заказ';b.onclick=submit;document.querySelector('#cart .cart').appendChild(b)}
+document.querySelectorAll('#way button').forEach(b=>b.onclick=()=>{way=b.dataset.v;document.querySelectorAll('#way button').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('addrBox').style.display=way==='Доставка'?'block':'none'});
+function submit(){
+  if(!count())return;
+  const phone=document.getElementById('phone').value.trim(); const addr=document.getElementById('addr').value.trim();
+  if(phone.replace(/\D/g,'').length<10){alertMsg('Укажите телефон');return}
+  if(way==='Доставка'&&!addr){alertMsg('Укажите адрес доставки');return}
+  const order={items:Object.entries(cart).map(([id,q])=>{const m=MENU.find(x=>x.id==id);return {name:m.name,qty:q,price:m.price}}),total:total(),way,addr,phone,comment:document.getElementById('comment').value.trim()};
+  if(tg&&tg.initData){tg.sendData(JSON.stringify(order));}
+  show('done'); if(tg&&tg.MainButton)tg.MainButton.hide();
+}
+function alertMsg(t){tg&&tg.showAlert?tg.showAlert(t):alert(t)}
+if(tg){tg.ready();tg.expand();
+  tg.MainButton.setParams({color:'#6f4e37',text_color:'#ffffff'});
+  tg.MainButton.onClick(()=>{screen==='menu'?show('cart'):submit()});
+  tg.BackButton.onClick(()=>show('menu'));
+  const u=tg.initDataUnsafe&&tg.initDataUnsafe.user; if(u&&u.first_name)document.getElementById('hello').textContent=`${u.first_name}, добро пожаловать! Выберите кофе и завтрак — привезём горячим.`;
+}
+renderTabs();renderGrid();update();
+</script>
+</body></html>
